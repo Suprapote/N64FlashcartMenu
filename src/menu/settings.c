@@ -49,6 +49,7 @@ static settings_t init = {
     .soundfx_enabled = false,
     .bgm_enabled = false,
     .theme = "N64",
+    .language = "en",
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
     .rom_autoload_enabled = false,
     .rom_autoload_path = "",
@@ -97,6 +98,8 @@ void settings_load (settings_t *settings) {
     settings->show_rom_configuration_files = ini_get_bool(ini, "menu", "show_rom_configuration_files", init.show_rom_configuration_files);
     settings->soundfx_enabled = ini_get_bool(ini, "menu", "soundfx_enabled", init.soundfx_enabled);
     settings->bgm_enabled = ini_get_bool(ini, "menu", "bgm_enabled", init.bgm_enabled);
+    free(settings->language);
+    settings->language = strdup(ini_get_string(ini, "menu", "language", init.language));
 
     theme_custom_copy_from(theme_get_by_name(ini_get_string(ini, "custom_theme", "base", "Custom")));
     load_custom_palette(ini);
@@ -143,6 +146,7 @@ void settings_save (settings_t *settings) {
     ini_set_bool(ini, "menu", "show_rom_configuration_files", settings->show_rom_configuration_files);
     ini_set_bool(ini, "menu", "soundfx_enabled", settings->soundfx_enabled);
     ini_set_bool(ini, "menu", "bgm_enabled", settings->bgm_enabled);
+    ini_set_string(ini, "menu", "language", settings->language);
     ini_set_string(ini, "menu", "theme", settings->theme);
     ini_set_string(ini, "custom_theme", "base", theme_custom_base_name());
     save_custom_palette(ini);

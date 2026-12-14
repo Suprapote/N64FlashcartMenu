@@ -11,6 +11,7 @@
 #include <stdbool.h>
 
 #include "../sound.h"
+#include "../localization.h"
 #include "../ui_components.h"
 #include "../ui_components/constants.h"
 #include "views.h"
@@ -125,7 +126,8 @@ static void rail_draw (void) {
 
         ui_components_text_draw(
             SETTINGS_RAIL_X0 + 8, y + 11, SETTINGS_RAIL_X1 - SETTINGS_RAIL_X0 - 16, SETTINGS_ROW_HEIGHT,
-            selected ? STL_DEFAULT : STL_GRAY, ALIGN_LEFT, WRAP_ELLIPSES, panes[i]->label
+            selected ? STL_DEFAULT : STL_GRAY, ALIGN_LEFT, WRAP_ELLIPSES,
+            i == 0 ? localization_get("pane.menu") : panes[i]->label
         );
 
         y += RAIL_ENTRY_HEIGHT;

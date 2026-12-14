@@ -66,6 +66,9 @@ typedef struct {
     /** @brief Selected theme name; NULL when loaded from settings that predate themes. */
     char *theme;
 
+    /** @brief Selected language code (for example, "en" or "es"). */
+    char *language;
+
     /** @brief Enable Sound effects within the menu */
     bool soundfx_enabled;
 

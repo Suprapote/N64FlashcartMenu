@@ -54,6 +54,7 @@ SRCS = \
 	libs/miniz/miniz_zip.c \
 	libs/miniz/miniz.c \
 	menu/ini_parser.c \
+	menu/localization.c \
 	menu/actions.c \
 	menu/audio_player.c \
 	menu/bookkeeping.c \

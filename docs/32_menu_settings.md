@@ -14,6 +14,36 @@ a boolean setting. Actions such as Reset to Defaults, clearing Autoload ROM, and
 clearing Grid Cache require `A`. Default Directory and Grid Library are
 read-only status rows.
 
+### Language
+
+The Language row selects a language at runtime; use Left/Right or press `A` to
+cycle through English and the language files found in `sd:/menu/languages/`.
+The selection is saved as `language` in the `[menu]` section of `config.ini`.
+English strings are built into the menu and are used whenever a translation
+file or individual translated string is missing.
+
+Each optional language file is named `<code>.ini` (for example,
+`es.ini`). Its `[language]` section may provide a display `name`; translated
+strings go in `[strings]` using the stable keys defined in
+[localization.c](../src/menu/localization.c):
+
+```ini
+[language]
+name=Español
+
+[strings]
+settings.language=Idioma
+settings.boot_into=Iniciar en
+settings.sound_effects=Efectos de sonido
+settings.on=Activado
+settings.off=Desactivado
+settings.reset_confirmation="¿Restablecer ajustes?\n\nA: Sí, B: Volver"
+```
+
+In this initial phase, the translation keys cover the Menu settings pane and
+its visible labels, values, hints, and dialogs. Untranslated keys continue to
+use their built-in English text. Use `\n` inside a quoted value for line breaks.
+
 ### Autoload ROM
 
 To configure autoload, open a ROM's details from the file browser, press `R`, and

@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "../sound.h"
+#include "../localization.h"
 #include "../settings.h"
 #include "../ui_components/constants.h"
 #include "../../utils/utils.h"
@@ -36,6 +37,7 @@ enum {
     SETTING_CLEAR_AUTOLOAD  = (1 << 6), /**< Disable autoload and clear its target. */
     SETTING_CLEAR_GRID_CACHE = (1 << 7), /**< Delete the Grid index. */
     SETTING_GRID            = (1 << 8), /**< Hidden when Grid is disabled. */
+    SETTING_LANGUAGE        = (1 << 9), /**< Cycles available language files. */
 };
 
 typedef const char *(*setting_value_fn)(menu_t *menu);
@@ -57,19 +59,26 @@ static bool pal60_target;
 
 
 static const char *format_switch (bool state) {
-    return state ? "On" : "Off";
+    return localization_get(state ? "settings.on" : "settings.off");
 }
 
 static const char *format_clear_action (menu_t *menu) {
-    return "A: Clear";
+    (void) menu;
+    return localization_get("settings.action_clear");
 }
 
 static const char *format_boot_view (menu_t *menu) {
-    return menu->settings.boot_into_grid ? "Grid" : "Files";
+    return localization_get(menu->settings.boot_into_grid ? "settings.grid" : "settings.files");
 }
 
 static const char *format_reset_action (menu_t *menu) {
-    return "A: Reset";
+    (void) menu;
+    return localization_get("settings.action_reset");
+}
+
+static const char *format_language (menu_t *menu) {
+    (void) menu;
+    return localization_language_name();
 }
 
 /** @brief Read only: set from the Files context menu. */
@@ -90,7 +99,7 @@ static const char *format_autoload (menu_t *menu) {
     const char *filename = menu->settings.rom_autoload_filename;
 
     if (!menu->settings.rom_autoload_enabled || !filename || !filename[0]) {
-        return "None";
+        return localization_get("settings.none");
     }
     if (!directory) {
         directory = "";
@@ -103,32 +112,33 @@ static const char *format_autoload (menu_t *menu) {
 #endif
 
 static const setting_descriptor_t settings[] = {
-    { "Boot Into", format_boot_view, offsetof(settings_t, boot_into_grid), SETTING_GRID },
-    { "Default Directory", format_default_directory, NO_BOOL_OFFSET, 0 },
-    { "Grid Library", format_grid_directory, NO_BOOL_OFFSET, SETTING_GRID },
-    BOOL_SETTING("Show Hidden Files", show_protected_entries, SETTING_RELOAD_BROWSER),
-    BOOL_SETTING("Sound Effects", soundfx_enabled, SETTING_UPDATE_SFX),
-    BOOL_SETTING("Background Music", bgm_enabled, SETTING_UPDATE_BGM),
-    BOOL_SETTING("Use Saves Folder", use_saves_folder, 0),
-    BOOL_SETTING("Show Saves Folder", show_saves_folder, SETTING_RELOAD_BROWSER),
-    BOOL_SETTING("Show Save Files", show_save_files, SETTING_RELOAD_BROWSER),
-    BOOL_SETTING("Show Cheat Files", show_cheat_files, SETTING_RELOAD_BROWSER),
-    BOOL_SETTING("PAL60 Mode", pal60_enabled, SETTING_CONFIRM_PAL60),
-    BOOL_SETTING("Wrap File List", wrap_file_list_scrolling, 0),
+    { "settings.language", format_language, NO_BOOL_OFFSET, SETTING_LANGUAGE },
+    { "settings.boot_into", format_boot_view, offsetof(settings_t, boot_into_grid), SETTING_GRID },
+    { "settings.default_directory", format_default_directory, NO_BOOL_OFFSET, 0 },
+    { "settings.grid_library", format_grid_directory, NO_BOOL_OFFSET, SETTING_GRID },
+    BOOL_SETTING("settings.show_hidden_files", show_protected_entries, SETTING_RELOAD_BROWSER),
+    BOOL_SETTING("settings.sound_effects", soundfx_enabled, SETTING_UPDATE_SFX),
+    BOOL_SETTING("settings.background_music", bgm_enabled, SETTING_UPDATE_BGM),
+    BOOL_SETTING("settings.use_saves_folder", use_saves_folder, 0),
+    BOOL_SETTING("settings.show_saves_folder", show_saves_folder, SETTING_RELOAD_BROWSER),
+    BOOL_SETTING("settings.show_save_files", show_save_files, SETTING_RELOAD_BROWSER),
+    BOOL_SETTING("settings.show_cheat_files", show_cheat_files, SETTING_RELOAD_BROWSER),
+    BOOL_SETTING("settings.pal60_mode", pal60_enabled, SETTING_CONFIRM_PAL60),
+    BOOL_SETTING("settings.wrap_file_list", wrap_file_list_scrolling, 0),
 #ifdef FEATURE_AUTOLOAD_ROM_ENABLED
-    { "Autoload ROM", format_autoload, NO_BOOL_OFFSET, SETTING_CLEAR_AUTOLOAD },
-    BOOL_SETTING("ROM Loading Bar", loading_progress_bar_enabled, 0),
+    { "settings.autoload_rom", format_autoload, NO_BOOL_OFFSET, SETTING_CLEAR_AUTOLOAD },
+    BOOL_SETTING("settings.rom_loading_bar", loading_progress_bar_enabled, 0),
 #else
-    BOOL_SETTING("Fast Reboot ROM", rom_fast_reboot_enabled, 0),
+    BOOL_SETTING("settings.fast_reboot_rom", rom_fast_reboot_enabled, 0),
 #endif
 #ifdef BETA_SETTINGS
-    BOOL_SETTING("Hide ROM Extensions", show_browser_file_extensions, SETTING_RELOAD_BROWSER),
-    BOOL_SETTING("Hide ROM Tags", show_browser_rom_tags, 0),
-    BOOL_SETTING("Rumble Feedback", rumble_enabled, 0),
+    BOOL_SETTING("settings.hide_rom_extensions", show_browser_file_extensions, SETTING_RELOAD_BROWSER),
+    BOOL_SETTING("settings.hide_rom_tags", show_browser_rom_tags, 0),
+    BOOL_SETTING("settings.rumble_feedback", rumble_enabled, 0),
 #endif
-    { "Grid Cache", view_grid_cache_summary, NO_BOOL_OFFSET, SETTING_CLEAR_GRID_CACHE | SETTING_GRID },
-    { "Remove Background", format_clear_action, NO_BOOL_OFFSET, SETTING_CLEAR_BACKGROUND },
-    { "Reset to Defaults", format_reset_action, NO_BOOL_OFFSET, SETTING_CONFIRM_RESET },
+    { "settings.grid_cache", view_grid_cache_summary, NO_BOOL_OFFSET, SETTING_CLEAR_GRID_CACHE | SETTING_GRID },
+    { "settings.remove_background", format_clear_action, NO_BOOL_OFFSET, SETTING_CLEAR_BACKGROUND },
+    { "settings.reset_to_defaults", format_reset_action, NO_BOOL_OFFSET, SETTING_CONFIRM_RESET },
 };
 
 #define SETTING_COUNT ((int) (sizeof(settings) / sizeof(settings[0])))
@@ -189,6 +199,30 @@ static void apply_pal60 (menu_t *menu, bool enabled) {
 static void setting_activate (menu_t *menu) {
     const setting_descriptor_t *setting = &settings[selected_row];
     bool *value;
+
+    if (setting->flags & SETTING_LANGUAGE) {
+        int count = localization_language_count();
+        int index = localization_language_index(menu->settings.language);
+        int direction = menu->actions.go_left ? -1 : 1;
+        if (count < 2) {
+            return;
+        }
+        index = (index + direction + count) % count;
+        const char *code = localization_language_code(index);
+        char *language = strdup(code);
+        if (!language) {
+            debugf("[SETTINGS] Failed to allocate selected language\n");
+            return;
+        }
+        if (localization_select_language(code)) {
+            free(menu->settings.language);
+            menu->settings.language = language;
+            settings_save(&menu->settings);
+        } else {
+            free(language);
+        }
+        return;
+    }
 
     if (setting->flags & SETTING_CONFIRM_RESET) {
         show_reset_confirm_message = true;
@@ -257,7 +291,8 @@ static void setting_activate (menu_t *menu) {
  * so that scrolling past them cannot trigger them by accident.
  */
 static bool setting_is_toggle (void) {
-    return settings[selected_row].bool_offset != NO_BOOL_OFFSET;
+    return settings[selected_row].bool_offset != NO_BOOL_OFFSET
+        || (settings[selected_row].flags & SETTING_LANGUAGE);
 }
 
 static void pane_enter (menu_t *menu) {
@@ -340,7 +375,8 @@ static void pane_draw (menu_t *menu, bool focused) {
     for (int i = first; (i < row_count) && (i < first + SETTINGS_ROWS); i++) {
         const setting_descriptor_t *setting = &settings[rows[i]];
         ui_components_settings_row_draw(
-            y, setting->label, setting_value(menu, setting), focused && (selected_row == rows[i])
+            y, localization_get(setting->label), setting_value(menu, setting),
+            focused && (selected_row == rows[i])
         );
         y += SETTINGS_ROW_HEIGHT;
     }
@@ -349,17 +385,12 @@ static void pane_draw (menu_t *menu, bool focused) {
 static void pane_overlay (menu_t *menu) {
     if (show_pal60_confirm_message) {
         ui_components_messagebox_draw(
-            "PAL60 MODE WARNING\n\n"
-            "* NOTE: This setting may cause the display to go dark. If you get it wrong, "
-            "you must manually edit the menu/config.ini on the SD card to re-disable it.\n\n"
-            "A: Apply        B: Cancel"
+            "%s", localization_get("settings.pal60_warning")
         );
     } else if (show_reset_confirm_message) {
-        ui_components_messagebox_draw("Reset settings?\n\nA: Yes, B: Back");
+        ui_components_messagebox_draw("%s", localization_get("settings.reset_confirmation"));
     } else if (show_reset_complete_message) {
-        ui_components_messagebox_draw(
-            "Reboot N64 to take effect!\n\nA or B: Close"
-        );
+        ui_components_messagebox_draw("%s", localization_get("settings.reset_complete"));
     }
 }
 
@@ -371,14 +402,14 @@ static bool pane_blocks_tabs (menu_t *menu) {
 static const char *pane_hint (menu_t *menu, settings_hint_t slot) {
     if (settings[selected_row].flags & (SETTING_CLEAR_AUTOLOAD | SETTING_CLEAR_GRID_CACHE)) {
         switch (slot) {
-            case SETTINGS_HINT_LEFT: return "A: Clear\nB: Categories";
-            case SETTINGS_HINT_CENTER: return "D-Pad: Choose\n◀L Tab R▶";
+            case SETTINGS_HINT_LEFT: return localization_get("settings.hint_clear");
+            case SETTINGS_HINT_CENTER: return localization_get("settings.hint_choose");
             default: return NULL;
         }
     }
     switch (slot) {
-        case SETTINGS_HINT_LEFT: return "A: Change\nB: Categories";
-        case SETTINGS_HINT_CENTER: return "D-Pad: Adjust\n◀L Tab R▶";
+        case SETTINGS_HINT_LEFT: return localization_get("settings.hint_change");
+        case SETTINGS_HINT_CENTER: return localization_get("settings.hint_adjust");
         default: return NULL;
     }
 }

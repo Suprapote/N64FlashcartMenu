@@ -18,6 +18,7 @@
 #include "hdmi.h"
 #include "menu_state.h"
 #include "menu.h"
+#include "localization.h"
 #include "audio_player.h"
 #include "jpeg_decoder.h"
 #include "png_decoder.h"
@@ -87,6 +88,11 @@ static void menu_init (boot_params_t *boot_params) {
     path_push(path, MENU_SETTINGS_FILE);
     settings_init(path_get(path));
     settings_load(&menu->settings);
+    if (!localization_init(menu->storage_prefix, menu->settings.language)) {
+        free(menu->settings.language);
+        menu->settings.language = strdup("en");
+        settings_save(&menu->settings);
+    }
     theme_set_by_name(menu->settings.theme);
     path_pop(path);
 
